@@ -1,0 +1,8 @@
+fastapi
+ipykernel
+kagglehub
+matplotlib
+pandas
+scikit-learn
+uvicorn
+seaborn
