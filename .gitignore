@@ -1,0 +1,7 @@
+.venv/
+.vscode/
+
+data/
+models/
+
+__pycache__/
