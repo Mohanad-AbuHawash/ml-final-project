@@ -4,9 +4,9 @@ End-to-end regression pipeline and FastAPI web application for predicting UK use
 
 ## Team members
 
-* **Mohanad AbuHawash** - **20241502037**
-* **Mohammad Almasa'afeh** - **20241502154**
-* **Qusai Al-khatib** - **20231502097**
+* **Mohanad AbuHawash** - **20241502037** (Training Pipeline & prediction Endpoint)
+* **Mohammad Almasa'afeh** - **20241502154** (Data Preprocessing & EDA)
+* **Qusai Al-khatib** - **20231502097** (Model Evaluation, Comparison & Report)
 
 
 ## Quick Start
