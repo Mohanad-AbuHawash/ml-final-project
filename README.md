@@ -4,9 +4,9 @@ End-to-end regression pipeline and FastAPI web application for predicting UK use
 
 ## Team members
 
-* **Mohanad AbuHawash** - 20241502037
-* **Mohammad AL-Masa'feh** - Student ID
-* **Qusai Al-khatib** - Student ID
+* **Mohanad AbuHawash** - **20241502037**
+* **Mohammad Almasa'afeh** - **20241502154**
+* **Qusai Al-khatib** - **20231502097**
 
 
 ## Quick Start
