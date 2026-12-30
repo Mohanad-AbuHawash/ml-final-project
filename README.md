@@ -1,7 +1,12 @@
-# CE377 Machine Learning Project — Used Car Price Prediction
+# CE377 Machine Learning Project (Used Car Price Prediction)
 
 End-to-end regression pipeline and FastAPI web application for predicting UK used car prices across 9 brands 
 
+## Team members
+
+* **Mohanad AbuHawash** - 20241502037
+* **Mohammad AL-Masa'feh** - Student ID
+* **Qusai Al-khatib** - Student ID
 
 
 ## Quick Start
