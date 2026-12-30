@@ -18,3 +18,5 @@ METRICS_FILE = REPORTS_DIR / "metrics.csv"
 DATASET_ID = "adityadesai13/used-car-dataset-ford-and-mercedes"
 SEED = 42
 TEST_SIZE = 0.2
+
+STATIC_DIR = PROJECT_ROOT / "static"

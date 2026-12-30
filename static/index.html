@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Used Car Price Predictor</title>
+    <link rel="stylesheet" href="/static/style.css" />
+</head>
+
+<body>
+    <main class="container">
+        <header class="header">
+            <h1>Used Car Price Predictor</h1>
+            <p>Estimate UK used car prices using your trained ML models.</p>
+        </header>
+
+        <section class="card">
+            <form id="predict-form">
+                <div class="grid">
+                    <div class="field">
+                        <label for="brand">Brand</label>
+                        <select id="brand" name="brand" required></select>
+                    </div>
+
+                    <div class="field">
+                        <label for="model">Model</label>
+                        <select id="model" name="model" required></select>
+                    </div>
+
+                    <div class="field">
+                        <label for="year">Year (1996–2020)</label>
+                        <input id="year" name="year" type="number" min="1996" max="2020" value="2019" required />
+                    </div>
+
+                    <div class="field">
+                        <label for="mileage">Mileage</label>
+                        <input id="mileage" name="mileage" type="number" min="0" max="500000" value="15000" required />
+                    </div>
+
+                    <div class="field">
+                        <label for="transmission">Transmission</label>
+                        <select id="transmission" name="transmission" required></select>
+                    </div>
+
+                    <div class="field">
+                        <label for="fuelType">Fuel Type</label>
+                        <select id="fuelType" name="fuelType" required></select>
+                    </div>
+
+                    <div class="field">
+                        <label for="engineSize">Engine Size (L)</label>
+                        <input id="engineSize" name="engineSize" type="number" min="0" max="10" step="0.1" value="1.5"
+                            required />
+                    </div>
+
+                    <div class="field">
+                        <label for="mpg">MPG</label>
+                        <input id="mpg" name="mpg" type="number" min="10" max="500" step="0.1" value="51.4" required />
+                    </div>
+
+                    <div class="field">
+                        <label for="tax">Road Tax (£)</label>
+                        <input id="tax" name="tax" type="number" min="0" max="1000" value="145" required />
+                    </div>
+
+                    <div class="field">
+                        <label for="model_name">ML Model</label>
+                        <select id="model_name" name="model_name"></select>
+                    </div>
+                </div>
+
+                <button id="submit-btn" type="submit">Predict Price</button>
+            </form>
+
+            <div id="error-box" class="alert error hidden"></div>
+
+            <div id="result-box" class="result hidden">
+                <span class="result-label">Estimated Price</span>
+                <div id="predicted-price" class="result-price">£0</div>
+                <span id="used-model" class="result-meta"></span>
+            </div>
+        </section>
+
+        <section id="metrics-section" class="card hidden">
+            <h2>Model Performance (Test Set)</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Model</th>
+                            <th>RMSE (£)</th>
+                            <th>MAE (£)</th>
+                            <th>MAPE (%)</th>
+                            <th>R²</th>
+                        </tr>
+                    </thead>
+                    <tbody id="metrics-body"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const brandSelect = document.getElementById("brand");
+        const modelSelect = document.getElementById("model");
+        const transSelect = document.getElementById("transmission");
+        const fuelSelect = document.getElementById("fuelType");
+        const mlModelSelect = document.getElementById("model_name");
+        const form = document.getElementById("predict-form");
+        const submitBtn = document.getElementById("submit-btn");
+        const resultBox = document.getElementById("result-box");
+        const priceEl = document.getElementById("predicted-price");
+        const usedModelEl = document.getElementById("used-model");
+        const errorBox = document.getElementById("error-box");
+        const metricsSection = document.getElementById("metrics-section");
+        const metricsBody = document.getElementById("metrics-body");
+
+        let modelsByBrand = {};
+
+        const MODEL_LABELS = {
+            linear_regression: "Linear Regression",
+            knn: "KNN",
+            decision_tree: "Decision Tree",
+            random_forest: "Random Forest",
+            svm: "SVM (LinearSVR)",
+        };
+
+        function formatModelName(name) {
+            return MODEL_LABELS[name] || name.replaceAll("_", " ");
+        }
+
+        function fillSelect(selectEl, items, formatter = (x) => x) {
+            selectEl.innerHTML = "";
+            for (const item of items) {
+                const opt = document.createElement("option");
+                opt.value = item;
+                opt.textContent = formatter(item);
+                selectEl.appendChild(opt);
+            }
+        }
+
+        function updateCarModels() {
+            const selectedBrand = brandSelect.value;
+            const models = modelsByBrand[selectedBrand] || [];
+            fillSelect(modelSelect, models);
+        }
+
+        function showError(message) {
+            errorBox.textContent = message;
+            errorBox.classList.remove("hidden");
+            resultBox.classList.add("hidden");
+        }
+
+        function clearError() {
+            errorBox.textContent = "";
+            errorBox.classList.add("hidden");
+        }
+
+        function renderMetrics(metrics) {
+            if (!metrics || metrics.length === 0) return;
+            metricsBody.innerHTML = "";
+            metrics.forEach((row, idx) => {
+                const tr = document.createElement("tr");
+                if (idx === 0) tr.classList.add("best-row");
+                tr.innerHTML = `
+          <td>${formatModelName(row.model)}${idx === 0 ? ' <span class="badge">Best</span>' : ""}</td>
+          <td>£${Number(row["RMSE (£)"]).toLocaleString("en-GB", { minimumFractionDigits: 2 })}</td>
+          <td>£${Number(row["MAE (£)"]).toLocaleString("en-GB", { minimumFractionDigits: 2 })}</td>
+          <td>${Number(row["MAPE (%)"]).toFixed(2)}%</td>
+          <td>${Number(row.R2).toFixed(4)}</td>
+        `;
+                metricsBody.appendChild(tr);
+            });
+            metricsSection.classList.remove("hidden");
+        }
+
+        async function loadOptions() {
+            try {
+                const res = await fetch("/options");
+                if (!res.ok) throw new Error("Failed to load car options from API.");
+                const data = await res.json();
+
+                modelsByBrand = data.models_by_brand;
+                fillSelect(brandSelect, data.brands);
+                updateCarModels();
+
+                fillSelect(transSelect, data.transmissions);
+                fillSelect(fuelSelect, data.fuel_types);
+                fillSelect(mlModelSelect, data.available_models, formatModelName);
+
+                if (data.default_model) {
+                    mlModelSelect.value = data.default_model;
+                }
+                // Pick sensible defaults if present
+                if (data.transmissions.includes("Manual")) transSelect.value = "Manual";
+                if (data.fuel_types.includes("Petrol")) fuelSelect.value = "Petrol";
+
+                renderMetrics(data.metrics);
+            } catch (err) {
+                showError(err.message);
+            }
+        }
+
+        brandSelect.addEventListener("change", updateCarModels);
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            clearError();
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Predicting...";
+
+            const payload = {
+                brand: brandSelect.value,
+                model: modelSelect.value,
+                year: Number(document.getElementById("year").value),
+                mileage: Number(document.getElementById("mileage").value),
+                transmission: transSelect.value,
+                fuelType: fuelSelect.value,
+                engineSize: Number(document.getElementById("engineSize").value),
+                mpg: Number(document.getElementById("mpg").value),
+                tax: Number(document.getElementById("tax").value),
+                model_name: mlModelSelect.value,
+            };
+
+            try {
+                const res = await fetch("/predict", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload),
+                });
+
+                const data = await res.json();
+                if (!res.ok) {
+                    const msg = Array.isArray(data.detail)
+                        ? data.detail.map((d) => d.msg.replace(/^Value error,\s*/, "")).join(" | ")
+                        : data.detail || "Prediction failed.";
+                    throw new Error(msg);
+                }
+
+                priceEl.textContent = `£${data.predicted_price.toLocaleString("en-GB", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                })}`;
+                usedModelEl.textContent = `Predicted using ${formatModelName(data.model)}`;
+                resultBox.classList.remove("hidden");
+            } catch (err) {
+                showError(err.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Predict Price";
+            }
+        });
+
+        loadOptions();
+    </script>
+</body>
+
+</html>
