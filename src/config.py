@@ -10,6 +10,9 @@ MODELS_DIR = PROJECT_ROOT / "models"
 FIGURES_DIR = PROJECT_ROOT / "figures"
 
 MERGED_FILE = INTERIM_DIR / "cars_merged.csv"
+TRAIN_FILE = PROCESSED_DIR / "train.csv"
+TEST_FILE = PROCESSED_DIR / "test.csv"
 
 DATASET_ID = "adityadesai13/used-car-dataset-ford-and-mercedes"
 SEED = 42
+TEST_SIZE = 0.2
